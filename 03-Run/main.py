@@ -40,7 +40,7 @@ O_GRID_FOLDER_NAME = "grid"
 O_LVL0_FOLDER_NAME = "eddy_catalogues_lvl0"
 O_FIGURE_FOLDER_NAME = "figures"
 
-DEFAULT_CONFIG_NAME = "config_lucerne.json"
+DEFAULT_CONFIG_NAME = "config_geneva.json"
 
 
 def can_use_malloc_trim():
@@ -1089,7 +1089,6 @@ def load_input_data(pp_config, iter_number):
             idx_z_cut=pp_config.get("idx_z_cut", None)
         )
     elif pp_config["mitgcm_output_format"] == "binary":
-        print(iter_number)
         swirl_input_data = load_input_data_binary(
             pp_config.get("i_mitgcm_folder_path"),
             pp_config.get("binary_mitgcm_grid_folder_path"),
@@ -1233,7 +1232,7 @@ def concat_and_save_csv(pp_config, prefix: str):
         df_temp = pd.read_csv(file)
 
         iter_idx = 0.5 + min(iter_numbers) * pp_config["binary_dt"] / pp_config["dt_save"]
-        df_temp['time_index'] = df_temp['time_index'] + iter_idx
+        df_temp['time_index'] = df_temp['time_index'] + iter_idx - 1
 
         dfs.append(df_temp)
 
@@ -1260,7 +1259,6 @@ def main(config_path="config_postprocessing.json"):
     output_folder = pp_config.get("output_folder")
     print(f"Creating output folders in: {output_folder}")
     os.makedirs(os.path.join(output_folder, O_FIGURE_FOLDER_NAME), exist_ok=True)
-    os.makedirs(os.path.join(output_folder, O_MITGCM_FOLDER_NAME), exist_ok=True)
     os.makedirs(os.path.join(output_folder, O_LVL0_FOLDER_NAME), exist_ok=True)
 
     verbose = pp_config.get("verbose", False)
@@ -1275,6 +1273,7 @@ def main(config_path="config_postprocessing.json"):
         # --------------------------------
         # Optionally save merged MITgcm results (be cautious with memory)
         if pp_config.get("save_nc_mitgcm", False):
+            os.makedirs(os.path.join(output_folder, O_MITGCM_FOLDER_NAME), exist_ok=True)
             reformat_and_save_ds_to_netcdf(pp_config)
 
         if pp_config['iterations'] == "all":
